@@ -142,3 +142,8 @@ zero means something volatile has crept above the cache breakpoint in
 | `npm test` | Unit tests once (Vitest) |
 | `npx tsc -p api/tsconfig.json --noEmit` | Type-check the serverless function |
 | `npm run env` | Regenerate `environment.generated.ts` by hand |
+
+Use the `npm` scripts rather than calling `ng` directly: `start`, `build`, and
+`test` each regenerate `environment.generated.ts` first, and `postinstall`
+creates it after a fresh `npm install`. Bare `npx ng test` skips that step and
+fails on a clean checkout — run `npm run env` first if you need it.
