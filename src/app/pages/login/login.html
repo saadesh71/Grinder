@@ -1,0 +1,45 @@
+<div class="wrap">
+  <div class="card panel">
+    <header class="head">
+      <p class="wordmark">Grinder</p>
+      <h1 class="title">Sign in</h1>
+      <p class="page-subtitle">Your rotation, streak, and coach — across devices.</p>
+    </header>
+
+    <form class="form" (submit)="$event.preventDefault(); submit()">
+      <div class="field-group">
+        <label class="label" for="login-email">Email</label>
+        <input
+          id="login-email"
+          class="field"
+          type="email"
+          autocomplete="username"
+          required
+          [value]="email()"
+          (input)="email.set($any($event.target).value)"
+        />
+      </div>
+
+      <div class="field-group">
+        <label class="label" for="login-password">Password</label>
+        <input
+          id="login-password"
+          class="field"
+          type="password"
+          autocomplete="current-password"
+          required
+          [value]="password()"
+          (input)="password.set($any($event.target).value)"
+        />
+      </div>
+
+      @if (error(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+
+      <button class="btn btn-primary submit" type="submit" [disabled]="busy()">
+        {{ busy() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+  </div>
+</div>

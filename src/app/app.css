@@ -102,3 +102,9 @@
 .app-main:focus {
   outline: none;
 }
+
+/* Login stands alone: no header, no nav, so drop the reserved space. */
+.app-main.is-bare {
+  padding: 0;
+  max-width: none;
+}

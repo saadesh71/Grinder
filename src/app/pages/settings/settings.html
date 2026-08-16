@@ -38,11 +38,25 @@
     </p>
   </section>
 
+  @if (cloudEnabled) {
+    <section class="card group">
+      <h2 class="section-label">Account</h2>
+      @if (email(); as address) {
+        <p class="note">Signed in as {{ address }}.</p>
+      }
+      <button class="btn btn-quiet" type="button" (click)="signOut()">Sign out</button>
+    </section>
+  }
+
   <section class="card group">
     <h2 class="section-label">Data</h2>
     <p class="note">
-      Progress currently lives in this browser. Resetting clears the active plan and re-seeds all 44
-      rotation items — it cannot be undone.
+      @if (cloudEnabled) {
+        Progress syncs to Supabase and follows you across devices.
+      } @else {
+        Progress lives in this browser only — no Supabase credentials were set at build time.
+      }
+      Resetting clears the active plan and re-seeds all 44 rotation items — it cannot be undone.
     </p>
 
     @if (confirmingReset()) {

@@ -7,8 +7,10 @@ import {
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 
 import { routes } from './app.routes';
+import { Auth } from './core/auth/auth.service';
 import { ProgressStore } from './core/state/progress.store';
 import { provideStorage } from './core/storage/storage.token';
+import { Supabase } from './core/supabase.client';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -19,8 +21,19 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
     ),
     provideStorage(),
-    // Seed and load the active plan before the first route renders, so pages
-    // never have to guard against an empty store.
-    provideAppInitializer(() => inject(ProgressStore).load()),
+    provideAppInitializer(async () => {
+      // Order matters: the client has to exist before auth can read a
+      // session, and the guard and storage both depend on knowing whether
+      // anyone is signed in.
+      const supabase = inject(Supabase);
+      const auth = inject(Auth);
+      const progress = inject(ProgressStore);
+
+      await supabase.init();
+      await auth.init();
+      if (auth.signedIn()) {
+        await progress.load();
+      }
+    }),
   ],
 };

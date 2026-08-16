@@ -1,0 +1,26 @@
+// Separate from the Angular tsconfig: these files run on Node in a Vercel
+// serverless function, not in the browser. tsconfig.app.json only includes
+// src/**, so `ng build` never sees this directory.
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "Node16",
+    "moduleResolution": "Node16",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "strict": true,
+    "noImplicitOverride": true,
+    "noUncheckedIndexedAccess": false,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "isolatedModules": true
+  },
+  "include": [
+    "**/*.ts",
+    "../src/app/data/**/*.ts",
+    "../src/app/models/**/*.ts",
+    "../src/app/core/coach/coach-prompt.ts"
+  ],
+  "exclude": ["../src/**/*.spec.ts"]
+}

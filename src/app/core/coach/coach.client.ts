@@ -1,6 +1,7 @@
-import { Service } from '@angular/core';
+import { inject, Service } from '@angular/core';
 
 import type { ChatMessage, CoachIntent } from '../../models/chat';
+import { Auth } from '../auth/auth.service';
 
 /** Everything the coach needs to know about where the user currently is. */
 export interface CoachContext {
@@ -35,13 +36,22 @@ export class CoachError extends Error {}
  */
 @Service()
 export class CoachClient {
+  private readonly auth = inject(Auth);
+
   /** Yields text deltas as they arrive. Throws CoachError on failure. */
   async *stream(request: CoachRequest, signal?: AbortSignal): AsyncGenerator<string> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+
+    // The function rejects anonymous callers, so the Anthropic budget is not
+    // exposed to anyone who finds the URL.
+    const token = await this.auth.accessToken();
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
     let response: Response;
     try {
       response = await fetch('/api/coach', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(request),
         signal,
       });

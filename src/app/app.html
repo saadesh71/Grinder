@@ -1,41 +1,45 @@
-<a class="skip-link" href="#main">Skip to main content</a>
+@if (showChrome()) {
+  <a class="skip-link" href="#main">Skip to main content</a>
 
-<header class="app-header">
-  <div class="app-header-inner">
-    <span class="wordmark">Grinder</span>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <span class="wordmark">Grinder</span>
 
-    <div class="header-actions">
-      <label class="sr-only" for="plan-select">Active plan</label>
-      <select
-        id="plan-select"
-        class="plan-select"
-        [value]="activePlan()?.planName ?? 'senior'"
-        (change)="onPlanChange($any($event.target).value)"
-      >
-        @for (plan of plans(); track plan.id) {
-          <option [value]="plan.planName">{{ plan.label }}</option>
-        }
-      </select>
+      <div class="header-actions">
+        <label class="sr-only" for="plan-select">Active plan</label>
+        <select
+          id="plan-select"
+          class="plan-select"
+          [value]="activePlan()?.planName ?? 'senior'"
+          (change)="onPlanChange($any($event.target).value)"
+        >
+          @for (plan of plans(); track plan.id) {
+            <option [value]="plan.planName">{{ plan.label }}</option>
+          }
+        </select>
 
-      <a class="icon-btn" routerLink="/settings" routerLinkActive="is-active" title="Settings">
-        <span class="sr-only">Settings</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.9" />
-          <path
-            d="M19.4 13.5a7.7 7.7 0 0 0 0-3l1.7-1.3-1.9-3.3-2 .8a7.7 7.7 0 0 0-2.6-1.5L14.3 3H9.7l-.3 2.2a7.7 7.7 0 0 0-2.6 1.5l-2-.8-1.9 3.3 1.7 1.3a7.7 7.7 0 0 0 0 3l-1.7 1.3 1.9 3.3 2-.8a7.7 7.7 0 0 0 2.6 1.5l.3 2.2h4.6l.3-2.2a7.7 7.7 0 0 0 2.6-1.5l2 .8 1.9-3.3z"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.9"
-            stroke-linejoin="round"
-          />
-        </svg>
-      </a>
+        <a class="icon-btn" routerLink="/settings" routerLinkActive="is-active" title="Settings">
+          <span class="sr-only">Settings</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.9" />
+            <path
+              d="M19.4 13.5a7.7 7.7 0 0 0 0-3l1.7-1.3-1.9-3.3-2 .8a7.7 7.7 0 0 0-2.6-1.5L14.3 3H9.7l-.3 2.2a7.7 7.7 0 0 0-2.6 1.5l-2-.8-1.9 3.3 1.7 1.3a7.7 7.7 0 0 0 0 3l-1.7 1.3 1.9 3.3 2-.8a7.7 7.7 0 0 0 2.6 1.5l.3 2.2h4.6l.3-2.2a7.7 7.7 0 0 0 2.6-1.5l2 .8 1.9-3.3z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+      </div>
     </div>
-  </div>
-</header>
+  </header>
+}
 
-<main id="main" class="app-main" tabindex="-1">
+<main id="main" class="app-main" [class.is-bare]="!showChrome()" tabindex="-1">
   <router-outlet />
 </main>
 
-<app-bottom-nav />
+@if (showChrome()) {
+  <app-bottom-nav />
+}
