@@ -1,0 +1,49 @@
+<div class="stack">
+  <header>
+    <h1 class="page-title">STAR stories</h1>
+    <p class="page-subtitle">
+      Four of your five target jobs ask for mentoring and leadership signals. Write these before you
+      start applying, not the week before.
+    </p>
+    <p class="tally">{{ readyCount() }} of {{ stories().length }} ready</p>
+  </header>
+
+  @if (loading()) {
+    <p class="page-subtitle">Loading…</p>
+  } @else {
+    <ul class="stories">
+      @for (story of stories(); track story.id) {
+        <li class="card story">
+          <div class="story-head">
+            <h2 class="story-title">{{ story.title }}</h2>
+            <span class="status-wrap">
+              <label class="sr-only" [for]="'status-' + story.id">
+                Status for: {{ story.title }}
+              </label>
+              <select
+                class="status"
+                [id]="'status-' + story.id"
+                [class]="'s-' + story.status"
+                [value]="story.status"
+                (change)="onStatusChange(story.id, $any($event.target).value)"
+              >
+                @for (status of statuses; track status) {
+                  <option [value]="status">{{ statusLabels[status] }}</option>
+                }
+              </select>
+            </span>
+          </div>
+
+          <label class="sr-only" [for]="'notes-' + story.id">Notes for: {{ story.title }}</label>
+          <textarea
+            class="field"
+            [id]="'notes-' + story.id"
+            placeholder="Situation, Task, Action, Result…"
+            [value]="story.notes"
+            (blur)="onNotesBlur(story.id, $any($event.target).value)"
+          ></textarea>
+        </li>
+      }
+    </ul>
+  }
+</div>

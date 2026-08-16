@@ -1,0 +1,60 @@
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.overall {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+}
+
+.overall app-progress-bar {
+  flex: 1;
+}
+
+.overall-text {
+  flex: none;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.filters {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.filter {
+  min-height: 36px;
+  padding: 0 var(--sp-4);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.filter:hover {
+  border-color: var(--border-strong);
+}
+
+.filter.is-on {
+  background: var(--accent-btn);
+  border-color: var(--accent-btn);
+  color: var(--text-on-accent);
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.done-card {
+  text-align: center;
+  padding: var(--sp-6) var(--sp-4);
+}

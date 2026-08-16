@@ -2,12 +2,14 @@ import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { routes } from './app.routes';
+import { provideStorage } from './core/storage/storage.token';
 
 describe('App', () => {
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes)],
+      providers: [provideRouter(routes), provideStorage()],
     }).compileComponents();
   });
 

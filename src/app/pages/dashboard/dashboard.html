@@ -1,0 +1,103 @@
+<div class="stack">
+  <header class="top">
+    <div>
+      <h1 class="page-title">{{ greeting() }}</h1>
+      <p class="page-subtitle">{{ completedCount() }} of {{ totalCount() }} rotation items done</p>
+    </div>
+
+    <div class="streak" [class.is-cold]="streak() === 0">
+      <span class="flame" aria-hidden="true">🔥</span>
+      <span class="streak-text">
+        <span class="streak-num">{{ streakLabel() }}</span>
+        <span class="streak-label">
+          @if (showedUpToday()) {
+            counted today
+          } @else {
+            days shown up
+          }
+        </span>
+      </span>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <p class="page-subtitle">Loading…</p>
+  } @else if (current(); as view) {
+    <!-- Hero: where you are right now -->
+    <a class="hero" routerLink="/rotation">
+      <span class="hero-meta">
+        <span class="hero-num">#{{ view.definition.rotationNumber }}</span>
+        <span class="hero-track">{{ view.definition.track }}</span>
+      </span>
+      <span class="hero-title">{{ view.definition.title }}</span>
+      @if (currentNextStep(); as step) {
+        <span class="hero-step">{{ step }}</span>
+      }
+      <span class="hero-bar">
+        <app-progress-bar [value]="view.progress" [label]="'Progress on ' + view.definition.title" />
+      </span>
+      @if (view.problemCount > 0) {
+        <span class="hero-count">{{ view.solvedCount }}/{{ view.problemCount }} problems</span>
+      }
+    </a>
+  } @else {
+    <section class="card">
+      <h2 class="page-title">Rotation complete.</h2>
+      <p class="page-subtitle">Time for mock interview mode.</p>
+    </section>
+  }
+
+  <!-- Spaced repetition: one problem from the previous DSA pattern, cold -->
+  @if (coldResolve(); as pick) {
+    <section class="card widget">
+      <p class="section-label">Cold re-solve · 10 minutes</p>
+      <p class="widget-title">{{ pick.problem.title }}</p>
+      <p class="widget-note">
+        From #{{ pick.fromRotationNumber }} {{ pick.fromItemTitle }}.
+        @if (pick.problem.neededHelp) {
+          You needed help on this one first time round.
+        }
+      </p>
+      <div class="widget-actions">
+        <a
+          class="btn btn-primary"
+          [href]="pick.problem.url"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open<span class="sr-only"> {{ pick.problem.title }} on LeetCode (opens in a new tab)</span>
+        </a>
+        <button class="btn btn-soft" type="button" (click)="markColdSolved(pick.problem.id)">
+          Solved it cold
+        </button>
+      </div>
+    </section>
+  }
+
+  <!-- The consistency killer, addressed inline -->
+  <section class="card widget">
+    <p class="section-label">If you get stuck</p>
+    <p class="widget-note">
+      15 minutes, then read the approach — not the code. Getting stuck and giving up is the thing
+      that breaks the streak, not the difficulty.
+    </p>
+    <div class="widget-actions">
+      <button class="btn btn-soft" type="button" (click)="stuckOpen.set(true)">
+        Show me the rule
+      </button>
+    </div>
+  </section>
+
+  <section class="card widget">
+    <p class="section-label">Coach</p>
+    <p class="widget-note">
+      Fold something back in for revision, plan a new topic, or recalibrate the pace if an item took
+      longer than you expected.
+    </p>
+    <div class="widget-actions">
+      <a class="btn btn-primary" routerLink="/coach">Chat</a>
+    </div>
+  </section>
+</div>
+
+<app-stuck-modal [(open)]="stuckOpen" />

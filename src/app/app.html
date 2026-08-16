@@ -6,8 +6,15 @@
 
     <div class="header-actions">
       <label class="sr-only" for="plan-select">Active plan</label>
-      <select id="plan-select" class="plan-select" disabled>
-        <option>Senior Developer Plan</option>
+      <select
+        id="plan-select"
+        class="plan-select"
+        [value]="activePlan()?.planName ?? 'senior'"
+        (change)="onPlanChange($any($event.target).value)"
+      >
+        @for (plan of plans(); track plan.id) {
+          <option [value]="plan.planName">{{ plan.label }}</option>
+        }
       </select>
 
       <a class="icon-btn" routerLink="/settings" routerLinkActive="is-active" title="Settings">

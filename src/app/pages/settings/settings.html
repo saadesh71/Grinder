@@ -1,0 +1,60 @@
+<div class="stack">
+  <header>
+    <h1 class="page-title">Settings</h1>
+    <p class="page-subtitle">Plans, coach connection, and data.</p>
+  </header>
+
+  <section class="card group">
+    <h2 class="section-label">Plan</h2>
+    <p class="note">
+      Each plan keeps completely separate data. Use the test plan to try things out without touching
+      the real run.
+    </p>
+
+    <label class="sr-only" for="settings-plan">Active plan</label>
+    <select
+      id="settings-plan"
+      class="field"
+      [value]="activeName()"
+      (change)="onPlanChange($any($event.target).value)"
+    >
+      @for (plan of plans(); track plan.id) {
+        <option [value]="plan.planName">{{ plan.label }}</option>
+      }
+    </select>
+
+    <p class="note">{{ completedCount() }} of {{ totalCount() }} items done on this plan.</p>
+  </section>
+
+  <section class="card group">
+    <h2 class="section-label">Coach</h2>
+    <p class="note">
+      The Anthropic key lives in Vercel's environment variables and is only ever used server-side.
+      It never reaches the browser and is not in the repo.
+    </p>
+    <p class="status">
+      <span class="dot" aria-hidden="true"></span>
+      Configured at deploy time
+    </p>
+  </section>
+
+  <section class="card group">
+    <h2 class="section-label">Data</h2>
+    <p class="note">
+      Progress currently lives in this browser. Resetting clears the active plan and re-seeds all 44
+      rotation items — it cannot be undone.
+    </p>
+
+    @if (confirmingReset()) {
+      <div class="confirm">
+        <p class="confirm-text">Reset the {{ activePlan()?.label }}? All progress on it is lost.</p>
+        <div class="confirm-actions">
+          <button class="btn btn-primary" type="button" (click)="doReset()">Yes, reset it</button>
+          <button class="btn btn-quiet" type="button" (click)="cancelReset()">Cancel</button>
+        </div>
+      </div>
+    } @else {
+      <button class="btn btn-quiet" type="button" (click)="confirmReset()">Reset this plan</button>
+    }
+  </section>
+</div>

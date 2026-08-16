@@ -1,17 +1,40 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+
+import type { PlanName } from '../../models/plan';
+import { PlanStore } from '../../core/state/plan.store';
+import { ProgressStore } from '../../core/state/progress.store';
 
 @Component({
   selector: 'app-settings',
-  template: `
-    <div class="stack">
-      <header>
-        <h1 class="page-title">Settings</h1>
-        <p class="page-subtitle">Plan switcher, coach connection status, and account.</p>
-      </header>
-      <section class="card">
-        <p class="page-subtitle">Plans and account controls arrive with the storage layer.</p>
-      </section>
-    </div>
-  `,
+  templateUrl: './settings.html',
+  styleUrl: './settings.css',
 })
-export class Settings {}
+export class Settings {
+  private readonly planStore = inject(PlanStore);
+  private readonly progress = inject(ProgressStore);
+
+  protected readonly plans = this.planStore.plans;
+  protected readonly activePlan = this.planStore.activePlan;
+  protected readonly completedCount = this.progress.completedCount;
+  protected readonly totalCount = this.progress.totalCount;
+  protected readonly confirmingReset = signal(false);
+
+  protected readonly activeName = computed(() => this.activePlan()?.planName ?? 'senior');
+
+  protected onPlanChange(value: string): void {
+    void this.progress.switchPlan(value as PlanName);
+  }
+
+  protected confirmReset(): void {
+    this.confirmingReset.set(true);
+  }
+
+  protected cancelReset(): void {
+    this.confirmingReset.set(false);
+  }
+
+  protected async doReset(): Promise<void> {
+    await this.progress.resetActivePlan();
+    this.confirmingReset.set(false);
+  }
+}

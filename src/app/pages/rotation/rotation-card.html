@@ -1,0 +1,149 @@
+@let v = view();
+
+<article class="card item" [class.is-complete]="isComplete()">
+  <button
+    class="head"
+    type="button"
+    (click)="toggle()"
+    [attr.aria-expanded]="expanded()"
+    [attr.aria-controls]="checkboxId('panel')"
+  >
+    <span class="num" aria-hidden="true">{{ v.definition.rotationNumber }}</span>
+
+    <span class="head-text">
+      <span class="meta">
+        <span class="chip chip-track">{{ v.definition.track }}</span>
+        @if (v.definition.kind === 'applied') {
+          <span class="applied">Applied</span>
+        }
+        <span class="status" [class.done]="isComplete()">{{ statusLabel() }}</span>
+      </span>
+      <span class="title">{{ v.definition.title }}</span>
+      @if (countLabel(); as count) {
+        <span class="count">{{ count }}</span>
+      }
+    </span>
+
+    <svg class="chev" [class.up]="expanded()" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="m7 10 5 5 5-5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </button>
+
+  <app-progress-bar
+    [value]="v.progress"
+    [label]="'Progress for ' + v.definition.title"
+  />
+
+  @if (expanded()) {
+    <div class="panel" [id]="checkboxId('panel')">
+      @if (isDsa()) {
+        <!-- Two sub-checkboxes: read the chapter, then work the problem set. -->
+        @if (chapterText(); as chapter) {
+          <label class="row chapter">
+            <input
+              type="checkbox"
+              class="box"
+              [checked]="v.item.chapterRead"
+              (change)="onChapterToggle($any($event.target).checked)"
+            />
+            <span class="row-body">
+              <span class="row-title">📖 {{ chapter }}</span>
+              <span class="row-note">Read it in full before touching the problems.</span>
+            </span>
+          </label>
+        }
+
+        @if (v.problems.length) {
+          <p class="section-label problems-label">💻 Problems</p>
+          <ul class="problems">
+            @for (problem of v.problems; track problem.id) {
+              <li class="row problem">
+                <input
+                  type="checkbox"
+                  class="box"
+                  [id]="checkboxId(problem.slug)"
+                  [checked]="problem.solved"
+                  (change)="onProblemToggle(problem, $any($event.target).checked)"
+                />
+                <span class="row-body">
+                  <label class="row-title" [for]="checkboxId(problem.slug)">
+                    {{ problem.title }}
+                  </label>
+                  <span class="tags">
+                    <span class="difficulty" [class]="'d-' + problem.difficulty">
+                      {{ problem.difficulty }}
+                    </span>
+                    @if (problem.neededHelp) {
+                      <span class="tag-help" title="You needed help on this one">needed help</span>
+                    }
+                    @if (problem.coldSolved) {
+                      <span class="tag-cold" title="Re-solved cold later">re-solved cold</span>
+                    }
+                  </span>
+                </span>
+                <span class="row-actions">
+                  <button class="link-btn" type="button" (click)="openStuck(problem)">Stuck?</button>
+                  <a
+                    class="link-btn"
+                    [href]="problem.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open<span class="sr-only"> {{ problem.title }} on LeetCode (opens in a new tab)</span>
+                  </a>
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      } @else {
+        <!-- HLD and LLD have no sub-parts: one checkbox, and the sources. -->
+        <label class="row">
+          <input
+            type="checkbox"
+            class="box"
+            [checked]="isComplete()"
+            (change)="onItemToggle($any($event.target).checked)"
+          />
+          <span class="row-body">
+            <span class="row-title">Mark as done</span>
+            <span class="row-note">
+              @if (v.definition.track === 'HLD') {
+                Done when you can explain the trade-offs unscripted, without notes.
+              } @else {
+                Done when you can name a real scenario where you'd reach for it.
+              }
+            </span>
+          </span>
+        </label>
+      }
+
+      @if (v.definition.sources.length) {
+        <p class="section-label sources-label">Sources</p>
+        <ul class="sources">
+          @for (source of v.definition.sources; track source.url) {
+            <li>
+              <a [href]="source.url" target="_blank" rel="noopener noreferrer">
+                {{ source.label }}<span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</article>
+
+<app-stuck-modal
+  [(open)]="stuckOpen"
+  [problemTitle]="stuckProblem()?.title ?? null"
+  [canLogHelp]="stuckProblem() !== null"
+  (neededHelp)="onNeededHelp()"
+/>

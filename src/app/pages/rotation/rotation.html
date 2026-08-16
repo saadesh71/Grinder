@@ -1,0 +1,51 @@
+<div class="stack">
+  <header class="head">
+    <h1 class="page-title">Rotation</h1>
+    <p class="page-subtitle">
+      Stay on a subcomponent until it's genuinely done, then move to the next track.
+    </p>
+
+    <div class="overall">
+      <app-progress-bar [value]="overallProgress()" label="Overall rotation progress" />
+      <p class="overall-text">{{ completedCount() }} of {{ totalCount() }} done</p>
+    </div>
+  </header>
+
+  <div class="filters" role="group" aria-label="Filter by track">
+    @for (option of filters; track option.value) {
+      <button
+        class="filter"
+        type="button"
+        [class.is-on]="filter() === option.value"
+        [attr.aria-pressed]="filter() === option.value"
+        (click)="filter.set(option.value)"
+      >
+        {{ option.label }}
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <p class="page-subtitle">Loading your rotation…</p>
+  } @else if (allDone()) {
+    <section class="card done-card">
+      <h2 class="page-title">All 44 done.</h2>
+      <p class="page-subtitle">
+        Next up: <strong>{{ mockPhase.title }}</strong> — {{ mockPhase.description }}
+      </p>
+    </section>
+  } @else {
+    <ul class="items">
+      @for (item of items(); track item.item.id) {
+        <li>
+          <app-rotation-card
+            [view]="item"
+            [startExpanded]="isCurrent(item.definition.rotationNumber)"
+          />
+        </li>
+      } @empty {
+        <li><p class="page-subtitle">Nothing left on this track.</p></li>
+      }
+    </ul>
+  }
+</div>

@@ -1,0 +1,67 @@
+<div class="stack">
+  <header>
+    <h1 class="page-title">Completed</h1>
+    <p class="page-subtitle">
+      {{ total() }} finished. Send anything here back to the coach to fold it in as revision.
+    </p>
+  </header>
+
+  <label class="sr-only" for="completed-search">Search completed items</label>
+  <input
+    id="completed-search"
+    class="field"
+    type="search"
+    placeholder="Search by title or track…"
+    [value]="query()"
+    (input)="onSearch($any($event.target).value)"
+  />
+
+  @if (loading()) {
+    <p class="page-subtitle">Loading…</p>
+  } @else {
+    <ul class="items">
+      @for (view of items(); track view.item.id) {
+        <li class="card done">
+          <div class="row">
+            <span class="num" aria-hidden="true">{{ view.definition.rotationNumber }}</span>
+            <span class="body">
+              <span class="meta">
+                <span class="chip chip-track">{{ view.definition.track }}</span>
+                @if (inRevisionQueue(view)) {
+                  <span class="chip chip-done">In revision queue</span>
+                }
+              </span>
+              <span class="title">{{ view.definition.title }}</span>
+              @if (view.problemCount > 0) {
+                <span class="note">{{ view.problemCount }} problems worked</span>
+              }
+            </span>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-soft" type="button" (click)="sendToCoach(view)">
+              Send to coach
+            </button>
+            <button class="btn btn-quiet" type="button" (click)="toggleRevision(view)">
+              @if (inRevisionQueue(view)) {
+                Remove from queue
+              } @else {
+                Add to revision queue
+              }
+            </button>
+          </div>
+        </li>
+      } @empty {
+        <li>
+          <p class="page-subtitle">
+            @if (total() === 0) {
+              Nothing completed yet. Finish a rotation item and it lands here.
+            } @else {
+              No completed items match that search.
+            }
+          </p>
+        </li>
+      }
+    </ul>
+  }
+</div>

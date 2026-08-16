@@ -1,0 +1,151 @@
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+/* ---------- streak chip ---------- */
+
+.streak {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: none;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.flame {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.streak.is-cold .flame {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.streak-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.streak-num {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+
+.streak.is-cold .streak-num {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.streak-label {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+.streak.is-cold .streak-label {
+  display: none;
+}
+
+/* ---------- hero ---------- */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-5);
+  border-radius: var(--radius-lg);
+  background: var(--hero-gradient);
+  color: var(--text-on-accent);
+  text-decoration: none;
+  box-shadow: var(--shadow-lg);
+}
+
+.hero:hover {
+  filter: brightness(1.06);
+}
+
+.hero-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hero-num {
+  opacity: 0.85;
+}
+
+.hero-track {
+  padding: 2px var(--sp-2);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.hero-title {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.hero-step {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  opacity: 0.95;
+}
+
+/* The default bar colours vanish against the hero gradient — retint via the
+   progress bar's own custom properties rather than reaching into its DOM. */
+.hero-bar {
+  display: block;
+  margin-top: var(--sp-2);
+  --pb-track: rgba(255, 255, 255, 0.25);
+  --pb-fill: #ffffff;
+  --pb-fill-complete: #ffffff;
+}
+
+.hero-count {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+/* ---------- widgets ---------- */
+
+.widget {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.widget-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.widget-note {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.widget-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-1);
+}
+
+.widget-actions .btn {
+  text-decoration: none;
+}

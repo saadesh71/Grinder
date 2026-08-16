@@ -1,0 +1,69 @@
+<div class="coach">
+  <header class="head">
+    <div>
+      <h1 class="page-title">Coach</h1>
+      @if (currentTitle; as title) {
+        <p class="page-subtitle">Currently on {{ title }}</p>
+      }
+    </div>
+    @if (!isEmpty()) {
+      <button class="btn btn-quiet clear" type="button" (click)="clear()">Clear</button>
+    }
+  </header>
+
+  <div class="log" role="log" aria-live="polite" aria-label="Conversation with the coach">
+    @if (isEmpty()) {
+      <div class="card empty">
+        <p class="widget-note">
+          Direct and honest, not a cheerleader. Ask about revision, a new topic, or the pace.
+        </p>
+      </div>
+    }
+
+    @for (message of messages(); track message.id) {
+      <div class="msg" [class.from-user]="message.role === 'user'">
+        <p class="who">{{ message.role === 'user' ? 'You' : 'Coach' }}</p>
+        @if (message.error) {
+          <p class="bubble is-error">{{ message.error }}</p>
+        } @else if (message.pending && !message.content) {
+          <p class="bubble is-thinking">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="sr-only">The coach is thinking</span>
+          </p>
+        } @else {
+          <p class="bubble">{{ message.content }}</p>
+        }
+      </div>
+    }
+  </div>
+
+  @if (isEmpty()) {
+    <div class="quick" role="group" aria-label="Suggested prompts">
+      @for (action of quickActions; track action.intent) {
+        <button class="quick-chip" type="button" (click)="useQuickAction(action)">
+          {{ action.label }}
+        </button>
+      }
+    </div>
+  }
+
+  <form class="composer" (submit)="$event.preventDefault(); submit()">
+    <label class="sr-only" for="coach-input">Message the coach</label>
+    <textarea
+      id="coach-input"
+      class="field input"
+      rows="2"
+      placeholder="Ask the coach…"
+      [value]="draft()"
+      [disabled]="sending()"
+      (input)="onDraft($any($event.target).value)"
+      (keydown)="onKeydown($event)"
+    ></textarea>
+
+    @if (sending()) {
+      <button class="btn btn-quiet send" type="button" (click)="stop()">Stop</button>
+    } @else {
+      <button class="btn btn-primary send" type="submit" [disabled]="!draft().trim()">Send</button>
+    }
+  </form>
+</div>
