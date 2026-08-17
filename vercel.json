@@ -4,7 +4,6 @@
   "outputDirectory": "dist/grinder/browser",
   "rewrites": [
     {
-      "comment": "SPA fallback for client-side routes. The negative lookahead keeps /api/* going to the serverless functions; static assets are matched from the filesystem before rewrites apply.",
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
