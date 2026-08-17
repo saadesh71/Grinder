@@ -6,6 +6,7 @@ import type { Difficulty, Problem } from '../../models/problem';
 import type { RevisionEntry } from '../../models/revision';
 import type { ItemStatus, RotationItem, Track } from '../../models/rotation';
 import type { StarStory, StoryStatus } from '../../models/star-story';
+import type { ReviewState, ReviewTrack } from '../spaced-repetition';
 import { advanceStreak } from '../streak';
 import { Supabase } from '../supabase.client';
 import { PLAN_DEFINITIONS, seedRotation, seedStarStories } from './seed';
@@ -28,7 +29,15 @@ interface PlanRow {
   last_active_date: string | null;
 }
 
-interface RotationItemRow {
+/** Flattened onto both `rotation_items` and `problems` — see reviewColumns()/toReview(). */
+interface ReviewColumns {
+  review_track: ReviewTrack | null;
+  review_stage: number | null;
+  review_next_date: string | null;
+  review_graduated: boolean | null;
+}
+
+interface RotationItemRow extends ReviewColumns {
   id: string;
   plan_id: string;
   rotation_number: number;
@@ -38,9 +47,10 @@ interface RotationItemRow {
   chapter_read: boolean;
   reading_notes: string | null;
   completed_at: string | null;
+  needed_help: boolean;
 }
 
-interface ProblemRow {
+interface ProblemRow extends ReviewColumns {
   id: string;
   rotation_item_id: string;
   slug: string;
@@ -49,7 +59,6 @@ interface ProblemRow {
   difficulty: Difficulty;
   solved: boolean;
   needed_help: boolean;
-  cold_solved: boolean;
 }
 
 interface StarStoryRow {
@@ -65,6 +74,27 @@ interface RevisionRow {
   plan_id: string;
   rotation_item_id: string;
   added_at: string;
+}
+
+/* ---------- review state <-> columns ---------- */
+
+function toReview(row: ReviewColumns): ReviewState | null {
+  if (row.review_track === null) return null;
+  return {
+    track: row.review_track,
+    stage: row.review_stage ?? 0,
+    nextReviewDate: row.review_next_date,
+    graduated: row.review_graduated ?? false,
+  };
+}
+
+function reviewColumns(review: ReviewState | null): ReviewColumns {
+  return {
+    review_track: review?.track ?? null,
+    review_stage: review?.stage ?? null,
+    review_next_date: review?.nextReviewDate ?? null,
+    review_graduated: review?.graduated ?? null,
+  };
 }
 
 /* ---------- mappers ---------- */
@@ -88,6 +118,8 @@ const toItem = (row: RotationItemRow): RotationItem => ({
   chapterRead: row.chapter_read,
   readingNotes: row.reading_notes,
   completedAt: row.completed_at,
+  neededHelp: row.needed_help,
+  review: toReview(row),
 });
 
 const toProblem = (row: ProblemRow): Problem => ({
@@ -99,7 +131,7 @@ const toProblem = (row: ProblemRow): Problem => ({
   difficulty: row.difficulty,
   solved: row.solved,
   neededHelp: row.needed_help,
-  coldSolved: row.cold_solved,
+  review: toReview(row),
 });
 
 const toStory = (row: StarStoryRow): StarStory => ({
@@ -211,6 +243,8 @@ export class SupabaseStorageAdapter implements StoragePort {
     if (patch.readingNotes !== undefined) payload['reading_notes'] = patch.readingNotes;
     if (patch.status !== undefined) payload['status'] = patch.status;
     if (patch.completedAt !== undefined) payload['completed_at'] = patch.completedAt;
+    if (patch.neededHelp !== undefined) payload['needed_help'] = patch.neededHelp;
+    if (patch.review !== undefined) Object.assign(payload, reviewColumns(patch.review));
 
     const { data, error } = await this.db
       .from('rotation_items')
@@ -226,7 +260,7 @@ export class SupabaseStorageAdapter implements StoragePort {
     const payload: Record<string, unknown> = {};
     if (patch.solved !== undefined) payload['solved'] = patch.solved;
     if (patch.neededHelp !== undefined) payload['needed_help'] = patch.neededHelp;
-    if (patch.coldSolved !== undefined) payload['cold_solved'] = patch.coldSolved;
+    if (patch.review !== undefined) Object.assign(payload, reviewColumns(patch.review));
 
     const { data, error } = await this.db
       .from('problems')

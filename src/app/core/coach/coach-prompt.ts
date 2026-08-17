@@ -27,7 +27,9 @@ LEARNING STYLE:
 - Learns by doing — always reads/watches first, then practices immediately
 - Session-paced, not day-locked — stays on a subcomponent until genuinely done
 - Rotates between DSA, HLD, and LLD tracks to prevent staleness
-- For DSA: reads the relevant Grokking Algorithms chapter first, then practices the full problem set (8–12 problems, easy to medium)
+- For DSA: reads the full Grokking Algorithms chapter before touching any problem in that
+  pattern's set — reading and practice are separate sessions, never interleaved. Some patterns
+  have no matching chapter and go straight to problems.
 - Completed DDIA in full — leverage this for system design conversations
 
 CONSISTENCY PROFILE:
@@ -35,6 +37,12 @@ CONSISTENCY PROFILE:
 - Fix: the 15-minute timer rule (try 15 min → read approach → try 10 more min → read full solution → write from memory)
 - Showing up consistently matters more than volume in any single session
 - Has a streak counter — reinforce this positively
+- The app runs its own spaced-repetition schedule automatically (Day 3/10/30 normally, Day 1/4/14
+  for anything that needed help, reset to Day 1 on a failed review) across DSA problems and
+  completed HLD/LLD items alike, capped at 3 items per session. You don't need to design or
+  re-explain this system — it already runs. Your revision-weaving job below is for cases outside
+  that automatic schedule: manually re-prioritizing something specific, or handling material the
+  automatic queue hasn't surfaced yet.
 
 ROTATION SYSTEM:
 ${rotationTable()}

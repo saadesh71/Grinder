@@ -83,8 +83,10 @@
                     @if (problem.neededHelp) {
                       <span class="tag-help" title="You needed help on this one">needed help</span>
                     }
-                    @if (problem.coldSolved) {
-                      <span class="tag-cold" title="Re-solved cold later">re-solved cold</span>
+                    @if (problem.review?.graduated) {
+                      <span class="tag-cold" title="Passed all three spaced-repetition reviews">
+                        reviewed
+                      </span>
                     }
                   </span>
                 </span>
@@ -123,16 +125,36 @@
             </span>
           </span>
         </label>
+
+        <label class="row needed-help-row">
+          <input
+            type="checkbox"
+            class="box"
+            [checked]="v.item.neededHelp"
+            (change)="onItemNeededHelpToggle($any($event.target).checked)"
+          />
+          <span class="row-body">
+            <span class="row-title">This took real effort</span>
+            <span class="row-note">
+              Puts it on the faster spaced-repetition track (Day 1 → 4 → 14) once marked done.
+            </span>
+          </span>
+        </label>
+      }
+
+      @if (v.definition.notes; as notes) {
+        <p class="item-notes">{{ notes }}</p>
       }
 
       @if (v.definition.sources.length) {
         <p class="section-label sources-label">Sources</p>
         <ul class="sources">
-          @for (source of v.definition.sources; track source.url) {
+          @for (source of v.definition.sources; track source.url; let first = $first) {
             <li>
               <a [href]="source.url" target="_blank" rel="noopener noreferrer">
                 {{ source.label }}<span class="sr-only"> (opens in a new tab)</span>
               </a>
+              <span class="source-rank">{{ first ? 'primary' : 'also see' }}</span>
             </li>
           }
         </ul>

@@ -21,6 +21,14 @@ create table if not exists public.plans (
   unique (user_id, plan_name)
 );
 
+-- Spaced repetition (PLAN_v2.md "Design A" — interval-based, two tracks).
+-- Flattened onto both rotation_items (HLD/LLD review the item as a whole)
+-- and problems (DSA reviews individual problems). review_track is null until
+-- the row is first completed/solved; that's the "not yet in review" signal.
+-- review_track/review_stage/review_next_date/review_graduated are added to
+-- both tables below rather than pulled into a shared type — see
+-- ReviewColumns in supabase-storage.adapter.ts for the flatten/unflatten.
+
 create table if not exists public.rotation_items (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -33,6 +41,13 @@ create table if not exists public.rotation_items (
   chapter_read boolean not null default false,
   reading_notes text,
   completed_at timestamptz,
+  -- HLD/LLD only: did completing this take real effort? Decides the review
+  -- track once it enters spaced repetition. DSA's equivalent lives on Problem.
+  needed_help boolean not null default false,
+  review_track text check (review_track in ('normal', 'accelerated')),
+  review_stage int,
+  review_next_date date,
+  review_graduated boolean,
   unique (plan_id, rotation_number)
 );
 
@@ -47,7 +62,10 @@ create table if not exists public.problems (
     check (difficulty in ('easy', 'medium', 'hard')),
   solved boolean not null default false,
   needed_help boolean not null default false,
-  cold_solved boolean not null default false,
+  review_track text check (review_track in ('normal', 'accelerated')),
+  review_stage int,
+  review_next_date date,
+  review_graduated boolean,
   unique (rotation_item_id, slug)
 );
 

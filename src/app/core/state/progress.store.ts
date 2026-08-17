@@ -4,17 +4,47 @@ import { ROTATION, ROTATION_BY_NUMBER } from '../../data/rotation.data';
 import type { PlanName } from '../../models/plan';
 import type { Problem } from '../../models/problem';
 import type { RevisionEntry } from '../../models/revision';
-import type { RotationItem } from '../../models/rotation';
+import type { RotationItem, Track } from '../../models/rotation';
 import type { StarStory, StoryStatus } from '../../models/star-story';
-import { pickColdResolve } from '../cold-resolve';
+import { todayIso } from '../date';
 import { buildView, deriveStatus, type RotationItemView } from '../rotation-status';
-import type { PlanSnapshot } from '../storage/storage.port';
+import {
+  isDue,
+  recordReviewResult,
+  selectDueQueue,
+  startReview,
+  type DueEntry,
+  type ReviewState,
+} from '../spaced-repetition';
+import type {
+  PlanSnapshot,
+  ProblemPatch,
+  RotationItemPatch,
+  StoragePort,
+} from '../storage/storage.port';
 import { STORAGE } from '../storage/storage.token';
 import { PlanStore } from './plan.store';
 
 /**
+ * One entry in the session-start review queue. DSA reviews individual
+ * problems; HLD/LLD review the rotation item as a whole (see
+ * RotationItem.review / Problem.review in the models for why).
+ */
+export interface DueReviewItem {
+  readonly kind: 'problem' | 'rotation_item';
+  readonly id: string;
+  readonly track: Track;
+  readonly title: string;
+  readonly url: string | null;
+  readonly state: ReviewState;
+}
+
+/** PLAN_v2.md: cap the session-start queue at 3 items / 15 minutes. */
+const REVIEW_QUEUE_CAP = 3;
+
+/**
  * Owns everything inside the active plan: rotation items, problems, STAR
- * stories, and the revision queue.
+ * stories, the revision queue, and spaced-repetition scheduling.
  *
  * Writes go to storage first, then update the signals. The write is small and
  * local (localStorage today, one row over the network later), so the extra
@@ -82,11 +112,45 @@ export class ProgressStore {
     return total === 0 ? 0 : this.completedCount() / total;
   });
 
-  /** One problem from the previous completed DSA pattern, to re-solve cold. */
-  readonly coldResolve = computed(() => {
-    const current = this.currentView();
-    if (!current) return null;
-    return pickColdResolve(this.views(), current.definition.rotationNumber);
+  /**
+   * Session-start spaced-repetition queue (PLAN_v2.md "Design A"): solved DSA
+   * problems and completed HLD/LLD items due for review, capped at 3 and
+   * weighted 3x toward whatever needed help the first time round.
+   */
+  readonly dueReviews = computed<readonly DueReviewItem[]>(() => {
+    const today = todayIso();
+
+    const dueProblems: DueEntry<DueReviewItem>[] = this.problemsSignal()
+      .filter((problem) => isDue(problem.review, today))
+      .map((problem) => ({
+        state: problem.review!,
+        entity: {
+          kind: 'problem',
+          id: problem.id,
+          track: 'DSA',
+          title: problem.title,
+          url: problem.url,
+          state: problem.review!,
+        },
+      }));
+
+    const dueItems: DueEntry<DueReviewItem>[] = this.itemsSignal()
+      .filter((item) => item.track !== 'DSA' && isDue(item.review, today))
+      .map((item) => ({
+        state: item.review!,
+        entity: {
+          kind: 'rotation_item',
+          id: item.id,
+          track: item.track,
+          title: item.title,
+          url: null,
+          state: item.review!,
+        },
+      }));
+
+    return selectDueQueue([...dueProblems, ...dueItems], REVIEW_QUEUE_CAP).map(
+      (entry) => entry.entity,
+    );
   });
 
   readonly revisionItemIds = computed(
@@ -127,7 +191,19 @@ export class ProgressStore {
   /* ---------- mutations ---------- */
 
   async setProblemSolved(problemId: string, solved: boolean): Promise<void> {
-    const updated = await this.storage.updateProblem(problemId, { solved });
+    const current = this.problemsSignal().find((problem) => problem.id === problemId);
+
+    // Enter the review cycle the moment it's first solved; drop out if
+    // unsolved again — an unsolved problem has nothing to review yet.
+    let review: ReviewState | null | undefined;
+    if (solved && current && !current.review) {
+      review = startReview(current.neededHelp, todayIso());
+    } else if (!solved) {
+      review = null;
+    }
+
+    const patch: ProblemPatch = { solved, ...(review !== undefined && { review }) };
+    const updated = await this.storage.updateProblem(problemId, patch);
     this.replaceProblem(updated);
     await this.syncDerivedStatus(updated.rotationItemId);
     await this.planStore.recordActivity();
@@ -138,8 +214,13 @@ export class ProgressStore {
     this.replaceProblem(updated);
   }
 
-  async setProblemColdSolved(problemId: string, coldSolved: boolean): Promise<void> {
-    const updated = await this.storage.updateProblem(problemId, { coldSolved });
+  /** Session-start review queue: DSA problem passed or struggled with cold. */
+  async recordProblemReview(problemId: string, passed: boolean): Promise<void> {
+    const current = this.problemsSignal().find((problem) => problem.id === problemId);
+    if (!current?.review) return;
+
+    const review = recordReviewResult(current.review, passed, todayIso());
+    const updated = await this.storage.updateProblem(problemId, { review });
     this.replaceProblem(updated);
     await this.planStore.recordActivity();
   }
@@ -153,10 +234,38 @@ export class ProgressStore {
 
   /** The single completion checkbox on HLD and LLD cards. */
   async setItemCompleted(itemId: string, completed: boolean): Promise<void> {
-    const updated = await this.storage.updateRotationItem(itemId, {
+    const current = this.itemsSignal().find((item) => item.id === itemId);
+
+    let review: ReviewState | null | undefined;
+    if (completed && current && !current.review) {
+      review = startReview(current.neededHelp, todayIso());
+    } else if (!completed) {
+      review = null;
+    }
+
+    const patch: RotationItemPatch = {
       status: completed ? 'completed' : 'not_started',
       completedAt: completed ? new Date().toISOString() : null,
-    });
+      ...(review !== undefined && { review }),
+    };
+    const updated = await this.storage.updateRotationItem(itemId, patch);
+    this.replaceItem(updated);
+    await this.planStore.recordActivity();
+  }
+
+  /** HLD/LLD only — whether completing this took real effort. */
+  async setItemNeededHelp(itemId: string, neededHelp: boolean): Promise<void> {
+    const updated = await this.storage.updateRotationItem(itemId, { neededHelp });
+    this.replaceItem(updated);
+  }
+
+  /** Session-start review queue: HLD/LLD item explained/implemented cold. */
+  async recordItemReview(itemId: string, passed: boolean): Promise<void> {
+    const current = this.itemsSignal().find((item) => item.id === itemId);
+    if (!current?.review) return;
+
+    const review = recordReviewResult(current.review, passed, todayIso());
+    const updated = await this.storage.updateRotationItem(itemId, { review });
     this.replaceItem(updated);
     await this.planStore.recordActivity();
   }

@@ -13,6 +13,8 @@ function item(overrides: Partial<RotationItem> = {}): RotationItem {
     chapterRead: false,
     readingNotes: null,
     completedAt: null,
+    neededHelp: false,
+    review: null,
     ...overrides,
   };
 }
@@ -40,7 +42,7 @@ function problems(solvedFlags: readonly boolean[]): Problem[] {
     difficulty: 'easy' as const,
     solved,
     neededHelp: false,
-    coldSolved: false,
+    review: null,
   }));
 }
 

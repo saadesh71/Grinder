@@ -69,6 +69,10 @@ export class RotationCard {
     void this.store.setItemCompleted(this.view().item.id, checked);
   }
 
+  protected onItemNeededHelpToggle(checked: boolean): void {
+    void this.store.setItemNeededHelp(this.view().item.id, checked);
+  }
+
   protected openStuck(problem: Problem): void {
     this.stuckProblem.set(problem);
     this.stuckOpen.set(true);

@@ -47,30 +47,37 @@
     </section>
   }
 
-  <!-- Spaced repetition: one problem from the previous DSA pattern, cold -->
-  @if (coldResolve(); as pick) {
+  <!-- Spaced repetition: due-today review queue, capped at 3 items / 15 min -->
+  @if (dueReviews().length > 0) {
     <section class="card widget">
-      <p class="section-label">Cold re-solve · 10 minutes</p>
-      <p class="widget-title">{{ pick.problem.title }}</p>
-      <p class="widget-note">
-        From #{{ pick.fromRotationNumber }} {{ pick.fromItemTitle }}.
-        @if (pick.problem.neededHelp) {
-          You needed help on this one first time round.
+      <p class="section-label">Due for review · up to 3 · ~15 min</p>
+      <ul class="review-list">
+        @for (item of dueReviews(); track item.id) {
+          <li class="review-item">
+            <div class="review-item-head">
+              <span class="chip chip-track">{{ item.track }}</span>
+              @if (item.state.track === 'accelerated') {
+                <span class="chip chip-accel">needed help last time</span>
+              }
+            </div>
+            <p class="widget-title">{{ item.title }}</p>
+            <p class="widget-note">{{ instructionsFor(item) }}</p>
+            <div class="widget-actions">
+              @if (item.url) {
+                <a class="btn btn-soft" [href]="item.url" target="_blank" rel="noopener noreferrer">
+                  Open<span class="sr-only"> {{ item.title }} on LeetCode (opens in a new tab)</span>
+                </a>
+              }
+              <button class="btn btn-primary" type="button" (click)="passReview(item)">
+                Passed
+              </button>
+              <button class="btn btn-quiet" type="button" (click)="struggleReview(item)">
+                Struggled
+              </button>
+            </div>
+          </li>
         }
-      </p>
-      <div class="widget-actions">
-        <a
-          class="btn btn-primary"
-          [href]="pick.problem.url"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Open<span class="sr-only"> {{ pick.problem.title }} on LeetCode (opens in a new tab)</span>
-        </a>
-        <button class="btn btn-soft" type="button" (click)="markColdSolved(pick.problem.id)">
-          Solved it cold
-        </button>
-      </div>
+      </ul>
     </section>
   }
 

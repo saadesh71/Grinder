@@ -50,6 +50,8 @@ export function seedRotation(planId: string): {
       chapterRead: false,
       readingNotes: null,
       completedAt: null,
+      neededHelp: false,
+      review: null,
     });
 
     if (definition.problemSet === undefined) continue;
@@ -64,7 +66,7 @@ export function seedRotation(planId: string): {
         difficulty: problem.difficulty,
         solved: false,
         neededHelp: false,
-        coldSolved: false,
+        review: null,
       });
     }
   }

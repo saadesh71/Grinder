@@ -2,10 +2,18 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { chapterLabel } from '../../data/grokking.data';
+import type { DueReviewItem } from '../../core/state/progress.store';
 import { ProgressStore } from '../../core/state/progress.store';
 import { PlanStore } from '../../core/state/plan.store';
 import { ProgressBar } from '../../ui/progress-bar/progress-bar';
 import { StuckModal } from '../../ui/stuck-modal/stuck-modal';
+
+/** Review instructions per PLAN_v2.md's "Review format by track" table. */
+const REVIEW_INSTRUCTIONS: Readonly<Record<'DSA' | 'HLD' | 'LLD', string>> = {
+  DSA: 'Solve cold with a timer, no hints, 20 min max.',
+  HLD: 'Open a blank doc, write the concept and trade-offs unscripted, then compare to your notes.',
+  LLD: 'Open a blank C# file and implement the pattern from scratch.',
+};
 
 @Component({
   selector: 'app-dashboard',
@@ -19,7 +27,7 @@ export class Dashboard {
 
   protected readonly loading = this.store.loading;
   protected readonly current = this.store.currentView;
-  protected readonly coldResolve = this.store.coldResolve;
+  protected readonly dueReviews = this.store.dueReviews;
   protected readonly streak = this.planStore.streak;
   protected readonly showedUpToday = this.planStore.showedUpToday;
   protected readonly completedCount = this.store.completedCount;
@@ -41,8 +49,8 @@ export class Dashboard {
 
     if (view.definition.track !== 'DSA') {
       return view.definition.track === 'HLD'
-        ? 'ByteByteGo first, then the primer. Done when you can explain the trade-offs unscripted.'
-        : 'Read it, look at the C# example, then type it from a blank file.';
+        ? 'Read the sources in order, then explain the trade-offs unscripted.'
+        : 'Read it, look at the example, then type it from a blank file.';
     }
     if (view.hasChapter && !view.item.chapterRead) {
       const chapter = view.definition.grokkingChapter!;
@@ -60,7 +68,17 @@ export class Dashboard {
     return `${streak} day${streak === 1 ? '' : 's'}`;
   });
 
-  protected markColdSolved(problemId: string): void {
-    void this.store.setProblemColdSolved(problemId, true);
+  protected instructionsFor(item: DueReviewItem): string {
+    return REVIEW_INSTRUCTIONS[item.track];
+  }
+
+  protected passReview(item: DueReviewItem): void {
+    if (item.kind === 'problem') void this.store.recordProblemReview(item.id, true);
+    else void this.store.recordItemReview(item.id, true);
+  }
+
+  protected struggleReview(item: DueReviewItem): void {
+    if (item.kind === 'problem') void this.store.recordProblemReview(item.id, false);
+    else void this.store.recordItemReview(item.id, false);
   }
 }

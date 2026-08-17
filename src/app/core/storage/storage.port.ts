@@ -19,9 +19,12 @@ export interface PlanSnapshot {
  * HLD/LLD they follow the single completion checkbox.
  */
 export type RotationItemPatch = Partial<
-  Pick<RotationItem, 'chapterRead' | 'readingNotes' | 'status' | 'completedAt'>
+  Pick<
+    RotationItem,
+    'chapterRead' | 'readingNotes' | 'status' | 'completedAt' | 'neededHelp' | 'review'
+  >
 >;
-export type ProblemPatch = Partial<Pick<Problem, 'solved' | 'neededHelp' | 'coldSolved'>>;
+export type ProblemPatch = Partial<Pick<Problem, 'solved' | 'neededHelp' | 'review'>>;
 export type StarStoryPatch = Partial<Pick<StarStory, 'status' | 'notes'>>;
 
 /**

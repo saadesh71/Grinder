@@ -14,11 +14,16 @@ export function todayIso(now: Date = new Date()): string {
   return toIsoDate(now);
 }
 
-/** The calendar day before `isoDate`. Handles month, year, and DST boundaries. */
-export function previousIsoDate(isoDate: string): string {
+/** `isoDate` shifted by `days` (negative moves back). Handles month/year/DST boundaries. */
+export function addDays(isoDate: string, days: number): string {
   const [year, month, day] = isoDate.split('-').map(Number);
   // Midday avoids DST shifts pushing the date across a boundary.
   const date = new Date(year, month - 1, day, 12, 0, 0);
-  date.setDate(date.getDate() - 1);
+  date.setDate(date.getDate() + days);
   return toIsoDate(date);
+}
+
+/** The calendar day before `isoDate`. Handles month, year, and DST boundaries. */
+export function previousIsoDate(isoDate: string): string {
+  return addDays(isoDate, -1);
 }

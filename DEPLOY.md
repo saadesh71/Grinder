@@ -29,6 +29,11 @@ that `/api/coach` is not deployed. Everything else works, including the full
 2. **SQL Editor → New query** → paste all of [`supabase/schema.sql`](supabase/schema.sql)
    → Run. It creates five tables, the indexes, and row-level security policies.
    It is safe to re-run.
+   - **Already ran `schema.sql` before PLAN_v2.md's spaced-repetition system was added?**
+     `create table if not exists` doesn't add columns to a table that already exists, so also
+     run [`supabase/migrations/002_spaced_repetition.sql`](supabase/migrations/002_spaced_repetition.sql)
+     once — it adds the review-tracking columns and drops the now-unused `cold_solved` column.
+     Skip it on a fresh project; `schema.sql` alone already has everything.
 3. **Authentication → Sign In / Providers → disable "Allow new users to sign
    up".** This app has one user. Leaving signups on lets strangers create
    accounts — RLS would keep them out of your data, but they could still spend

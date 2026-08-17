@@ -198,7 +198,33 @@
 
 .sources {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2) var(--sp-4);
+  flex-direction: column;
+  gap: var(--sp-2);
   font-size: 0.875rem;
+}
+
+.sources li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.source-rank {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-faint);
+}
+
+.needed-help-row {
+  padding-top: var(--sp-1);
+}
+
+.item-notes {
+  font-size: 0.8125rem;
+  font-style: italic;
+  color: var(--text-muted);
+  line-height: 1.5;
 }

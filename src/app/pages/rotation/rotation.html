@@ -33,6 +33,9 @@
       <p class="page-subtitle">
         Next up: <strong>{{ mockPhase.title }}</strong> — {{ mockPhase.description }}
       </p>
+      <a class="btn btn-soft" [href]="mockPhase.source.url" target="_blank" rel="noopener noreferrer">
+        {{ mockPhase.source.label }}<span class="sr-only"> (opens in a new tab)</span>
+      </a>
     </section>
   } @else {
     <ul class="items">

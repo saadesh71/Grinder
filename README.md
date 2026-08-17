@@ -2,9 +2,10 @@
 
 A personal senior-developer interview prep tracker with an AI coach.
 
-The curriculum it tracks is in [`PLAN.md`](PLAN.md): a 44-item rotation across
-three tracks — DSA, high-level design, and low-level design — worked in order,
-one subcomponent at a time, rotating tracks so nothing goes stale.
+The curriculum it tracks is in [`PLAN_v2.md`](PLAN_v2.md), which supersedes the
+original [`PLAN.md`](PLAN.md): a 44-item rotation across three tracks — DSA,
+high-level design, and low-level design — worked in order, one subcomponent at
+a time, rotating tracks so nothing goes stale.
 
 The app exists for accountability, not note-taking:
 
@@ -12,8 +13,13 @@ The app exists for accountability, not note-taking:
   a day is missed.
 - **The 15-minute unstuck rule is one tap away** from every problem, because
   getting stuck and giving up is the thing that actually breaks consistency.
-- **A cold re-solve widget** picks a problem from the previous completed DSA
-  pattern, preferring ones that needed help and haven't been re-solved cold.
+- **Grokking Algorithms is read in full before any matching problems** — no
+  more one-chapter-per-item interleaving.
+- **A spaced-repetition queue** surfaces up to 3 due items per session (DSA
+  problems and completed HLD/LLD items alike), on an interval that tightens
+  for anything that needed help the first time and resets on a failed review.
+- **HLD and LLD sources are curated per topic**, not the same two links reused
+  everywhere — first source listed is primary, the rest supplementary.
 - **A Claude-powered coach** with three jobs: folding completed work back in as
   revision, breaking a new topic into rotation items, and recalibrating pace.
 
@@ -37,7 +43,7 @@ npm start
 
 That runs with no accounts: progress goes to `localStorage`, there is no
 sign-in, and the coach reports that its endpoint isn't deployed. Everything
-else — the full rotation, streaks, cold re-solve, STAR tracker — works.
+else — the full rotation, streaks, spaced repetition, STAR tracker — works.
 
 For the real setup (Supabase, Anthropic, Vercel) see [`DEPLOY.md`](DEPLOY.md).
 
