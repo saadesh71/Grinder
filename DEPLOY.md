@@ -85,8 +85,12 @@ having a few coaching conversations a week this is cents per month.
    | `SUPABASE_URL` | Supabase Project URL | Yes (public by design) |
    | `SUPABASE_ANON_KEY` | Supabase `anon` key | Yes (public by design) |
 
-3. **Settings → General → Node.js Version → 22.x** (`engines.node` in
-   `package.json` should already select this).
+3. **Settings → General → Node.js Version → 24.x** (`engines.node` in
+   `package.json` should already select this). Not 22.x — Angular 22 hard-requires
+   Node `^22.22.3 || ^24.15.0 || >=26.0.0` at build time, and Vercel's 22.x build
+   image can lag a patch behind that floor, which fails the build outright
+   (`Error: Command "npm run build" exited with 3`). 24.x avoids depending on
+   Vercel catching their 22.x image up.
 4. Deploy. Every push to `main` redeploys.
 
 > `/api/coach` verifies the caller's Supabase JWT before it calls Anthropic. If
