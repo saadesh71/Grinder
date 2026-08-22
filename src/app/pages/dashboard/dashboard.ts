@@ -68,6 +68,14 @@ export class Dashboard {
     return `${streak} day${streak === 1 ? '' : 's'}`;
   });
 
+  /** The next unsolved problem in the current DSA item, once its chapter is read. */
+  protected readonly nextProblem = computed(() => {
+    const view = this.current();
+    if (!view || view.definition.track !== 'DSA') return null;
+    if (view.hasChapter && !view.item.chapterRead) return null;
+    return view.problems.find((problem) => !problem.solved) ?? null;
+  });
+
   protected instructionsFor(item: DueReviewItem): string {
     return REVIEW_INSTRUCTIONS[item.track];
   }

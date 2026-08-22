@@ -59,17 +59,39 @@
 .hero {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
+  gap: var(--sp-3);
   padding: var(--sp-5);
   border-radius: var(--radius-lg);
   background: var(--hero-gradient);
   color: var(--text-on-accent);
-  text-decoration: none;
   box-shadow: var(--shadow-lg);
 }
 
-.hero:hover {
+.hero-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  color: inherit;
+  text-decoration: none;
+}
+
+.hero-link:hover {
   filter: brightness(1.06);
+}
+
+.hero-next {
+  align-self: flex-start;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.22);
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.hero-next:hover {
+  background: rgba(255, 255, 255, 0.32);
 }
 
 .hero-meta {

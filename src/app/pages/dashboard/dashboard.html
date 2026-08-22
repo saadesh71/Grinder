@@ -24,22 +24,30 @@
     <p class="page-subtitle">Loading…</p>
   } @else if (current(); as view) {
     <!-- Hero: where you are right now -->
-    <a class="hero" routerLink="/rotation">
-      <span class="hero-meta">
-        <span class="hero-num">#{{ view.definition.rotationNumber }}</span>
-        <span class="hero-track">{{ view.definition.track }}</span>
-      </span>
-      <span class="hero-title">{{ view.definition.title }}</span>
-      @if (currentNextStep(); as step) {
-        <span class="hero-step">{{ step }}</span>
+    <div class="hero">
+      <a class="hero-link" routerLink="/rotation">
+        <span class="hero-meta">
+          <span class="hero-num">#{{ view.definition.rotationNumber }}</span>
+          <span class="hero-track">{{ view.definition.track }}</span>
+        </span>
+        <span class="hero-title">{{ view.definition.title }}</span>
+        @if (currentNextStep(); as step) {
+          <span class="hero-step">{{ step }}</span>
+        }
+        <span class="hero-bar">
+          <app-progress-bar [value]="view.progress" [label]="'Progress on ' + view.definition.title" />
+        </span>
+        @if (view.problemCount > 0) {
+          <span class="hero-count">{{ view.solvedCount }}/{{ view.problemCount }} problems</span>
+        }
+      </a>
+      @if (nextProblem(); as next) {
+        <a class="hero-next" [href]="next.url" target="_blank" rel="noopener noreferrer">
+          Open next on LeetCode: {{ next.title }}
+          <span class="sr-only"> (opens in a new tab)</span>
+        </a>
       }
-      <span class="hero-bar">
-        <app-progress-bar [value]="view.progress" [label]="'Progress on ' + view.definition.title" />
-      </span>
-      @if (view.problemCount > 0) {
-        <span class="hero-count">{{ view.solvedCount }}/{{ view.problemCount }} problems</span>
-      }
-    </a>
+    </div>
   } @else {
     <section class="card">
       <h2 class="page-title">Rotation complete.</h2>
